@@ -1,0 +1,46 @@
+{
+  "area": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
+  "calendario": {
+    "time": "Melhorias Backend - Outbound Cloud Product",
+    "caminho": "4TAX-OUTBOUND\\Melhorias Backend",
+    "primeira_sprint": "VOUT.26.10.1"
+  },
+  "times_folgas": [
+    "Melhorias Backend - Outbound Cloud Product",
+    "Arquitetura - Outbound Cloud Product",
+    "Conector A1 - Outbound Cloud Product",
+    "Conector Public - Outbound Cloud Product",
+    "Frontend - Outbound Cloud Product",
+    "Melhorias IA - Outbound Cloud Product"
+  ],
+  "capacidade_padrao": {"AR": 54, "Backend": 396, "Frontend": 9, "ABAP": 126, "QA": 27},
+  "capacidade_por_sprint": {
+    "VOUT.26.10.1": {"AR": 72, "Backend": 270, "Frontend": 9, "ABAP": 72, "QA": 36},
+    "VOUT.26.10.2": {"AR": 80, "Backend": 240, "Frontend": 9, "ABAP": 60, "QA": 36}
+  },
+  "roadmap_padrao": "Agora",
+  "roadmap_por_sprint": {},
+  "feriados": ["2026-12-25", "2027-01-01"],
+  "pessoas": {
+    "Alécio Silva": "AR",
+    "Rodrigo Zaneti": "AR",
+    "Alexandre Coelho": "Backend",
+    "Bernardo Enock": "Backend",
+    "Caio Felix": "Backend",
+    "Guilherme Zaramella": "Backend",
+    "Kaio Fernandes": "Backend",
+    "Leonardo Cândido": "Backend",
+    "Lucas Pires": "Backend",
+    "Luis Braga": "Backend",
+    "Walter Maia": "Backend",
+    "Carlos Rabelo": "Frontend",
+    "Igor Carvalho": "Frontend",
+    "Jonatas Oliveira": "Frontend",
+    "Fabio Sampaio": "ABAP",
+    "Mateus Saturnino": "ABAP"
+  },
+  "categorias_internas": [
+    "SEIDOR BRASIL", "Melhoria", "Melhoria - Visibilidade", "Monitoramento", "Monitoramento Municipios",
+    "Reforma Tributária", "Compliance Fiscal", "Compliance Fiscal RT"
+  ]
+}
