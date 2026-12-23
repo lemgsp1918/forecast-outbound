@@ -3,8 +3,8 @@
 
 Uso: python tools/gerar_dados.py entrada.json [--dados dados.json] [--saida dados.json]
 
-O que é decisão do time (capacidade por especialidade, feriados, especialidade de cada pessoa) fica em
-tools/forecast.json. O cálculo do forecast é feito pela página. Nada é gravado se alguma validação falhar.
+Capacidade e férias vêm da Capacity dos times: a Activity de cada pessoa define a especialidade. Os valores de reserva, em
+tools/forecast.json, só valem para a especialidade sem ninguém classificado naquela sprint. O cálculo do forecast é feito pela página. Nada é gravado se alguma validação falhar.
 
 entrada.json (caminhos relativos à pasta do próprio entrada.json):
 {
@@ -12,10 +12,11 @@ entrada.json (caminhos relativos à pasta do próprio entrada.json):
   "ids": [ids da consulta de Demands],
   "itens": ["lote1.txt", ...],        saída bruta de wit_work_item get_batch
   "iteracoes": "iteracoes.txt",       saída bruta de work list_iterations ou list_team_iterations
-  "capacidades": ["cap1.txt", ...],   saídas brutas de work get_team_capacity, dos times e sprints com capacidade
+  "capacidades": [{"sprint": "Arq VOUT 26.12.2", "arquivo": "cap1.txt"}, ...],   saídas brutas de work get_team_capacity, uma
+                                      por time e sprint com Capacity; "sprint" é o nome dela no time, como veio
   "ocultar": ["Nome de cliente"]      termos trocados por [cliente] nos títulos (opcional)
 }
-Sem "capacidades", as ausências do dados.json anterior são mantidas e o relatório avisa.
+Sem "capacidades", a capacidade e as ausências do dados.json anterior são mantidas e o relatório avisa.
 """
 import argparse
 import json
@@ -129,7 +130,7 @@ def demandas(itens, ocultar):
     return linhas
 
 
-def calendario(bruto):
+def sprints_calendario(bruto):
     raiz, achadas = CFG["calendario"]["caminho"] + "\\", {}
 
     def andar(o):
@@ -147,48 +148,94 @@ def calendario(bruto):
     primeira = CFG["calendario"]["primeira_sprint"]
     if primeira not in achadas:
         raise Erro(f"calendário: não encontrei a sprint {primeira}")
+    return sorted(((n, i, f) for n, (i, f) in achadas.items() if i >= achadas[primeira][0]), key=lambda x: x[1])
+
+
+def numero(nome):
+    """26.12.2 em "VOUT.26.12.2", "Arq VOUT 26.12.2"...: é o que liga a sprint de cada time à do calendário."""
+    m = re.search(r"(\d+\.\d+\.\d+)\s*$", nome)
+    return m and m.group(1)
+
+
+def semana(ini, fim):
+    """Dias de segunda a sexta, inclusive feriados."""
+    return [d for d in (ini + timedelta(days=n) for n in range((fim - ini).days + 1)) if d.weekday() < 5]
+
+
+def ler_capacities(brutos, sprints):
+    """Horas por dia de cada pessoa por sprint e especialidade, folgas de cada pessoa e o que ficou sem classificar."""
+    por_atividade = {norm(a): e for e, nomes in CFG["atividades"].items() for a in nomes}
+    nomes = {numero(n): n for n, _, _ in sprints}
+    horas, folgas, sem = {}, {}, {}
+    for sprint, bruto in brutos:
+        destino = nomes.get(numero(sprint))
+        if not destino:
+            raise Erro(f"a sprint {sprint} não corresponde a nenhuma do calendário")
+        for p in bruto["teamMembers"]:
+            nome = p["teamMember"]["displayName"].strip()
+            for a in p.get("activities") or []:
+                h, esp = a.get("capacityPerDay") or 0, por_atividade.get(norm(a.get("name")))
+                if h and esp:
+                    pessoas = horas.setdefault((destino, esp), {})
+                    pessoas[nome] = pessoas.get(nome, 0) + h
+                elif h:
+                    sem.setdefault(destino, set()).add(f"{nome} ({a.get('name') or 'vazia'})")
+            for o in p.get("daysOff") or []:
+                folgas.setdefault(nome, set()).update(semana(dia(o["start"]), dia(o["end"])))
+    return horas, folgas, {k: sorted(v) for k, v in sem.items()}
+
+
+def linha_sprint(nome, ini, fim, total, da_capacity):
+    reserva = [e for e in ESPECIALIDADES if e not in da_capacity]
+    obs = [f"Capacity: {', '.join(da_capacity)}"] if da_capacity else []
+    obs += [f"Reserva: {', '.join(reserva)}"] if reserva else []
+    return {"Sprint": nome, "Data início": ini.strftime("%d/%m/%Y"), "Data fim": fim.strftime("%d/%m/%Y"),
+            "Roadmap": CFG["roadmap_por_sprint"].get(nome, CFG["roadmap_padrao"]),
+            **{CAB_CAPACIDADE[e]: f"{round(total[e], 4):g}" for e in ESPECIALIDADES}, "Observações": " · ".join(obs)}
+
+
+def calendario(sprints, horas):
     linhas = []
-    for nome, (ini, fim) in sorted(achadas.items(), key=lambda x: x[1]):
-        if ini < achadas[primeira][0]:
-            continue
-        cap = {**CFG["capacidade_padrao"], **CFG["capacidade_por_sprint"].get(nome, {})}
-        linhas.append({"Sprint": nome, "Data início": ini.strftime("%d/%m/%Y"), "Data fim": fim.strftime("%d/%m/%Y"),
-                       "Roadmap": CFG["roadmap_por_sprint"].get(nome, CFG["roadmap_padrao"]),
-                       **{CAB_CAPACIDADE[e]: str(cap[e]) for e in ESPECIALIDADES}, "Observações": ""})
+    for nome, ini, fim in sprints:
+        total = {**CFG["capacidade_reserva"], **CFG["reserva_por_sprint"].get(nome, {})}
+        da_capacity = [e for e in ESPECIALIDADES if horas.get((nome, e))]
+        for e in da_capacity:  # a página divide o total pelos dias de semana e tira os feriados: o total vai com eles
+            total[e] = sum(horas[nome, e].values()) * len(semana(ini, fim))
+        linhas.append(linha_sprint(nome, ini, fim, total, da_capacity))
     return linhas
 
 
-def ausencias(brutos):
-    """Folgas por especialidade, sem identificar pessoas. Cada pessoa conta uma vez por dia, mesmo em vários times."""
+def ausencias(sprints, horas, folgas):
+    """Horas ausentes por especialidade, sem identificar pessoas. Folga lançada em um time vale para todos os da pessoa."""
     feriados = {date.fromisoformat(d) for d in CFG["feriados"]}
-    util = lambda d: d.weekday() < 5 and d not in feriados
-    vistos, por_dia, sem = set(), {}, set()
-    for bruto in brutos:
-        for p in bruto["teamMembers"]:
-            nome = p["teamMember"]["displayName"].strip()
-            esp = CFG["pessoas"].get(nome)
-            for o in p.get("daysOff") or []:
-                d, fim = dia(o["start"]), dia(o["end"])
-                while d <= fim:
-                    if util(d):
-                        if not esp:
-                            sem.add(nome)
-                        elif (nome, d) not in vistos:
-                            vistos.add((nome, d))
-                            por_dia[esp, d] = por_dia.get((esp, d), 0) + 1
-                    d += timedelta(days=1)
+    por_dia, sem = {}, set()
+    for nome, ini, fim in sprints:
+        for d in semana(ini, fim):
+            for p in () if d in feriados else (p for p in folgas if d in folgas[p]):
+                descontos = {e: horas[nome, e][p] for e in ESPECIALIDADES if p in horas.get((nome, e), {})}
+                esp = CFG["pessoas_reserva"].get(p)
+                if not descontos and esp and not horas.get((nome, esp)):
+                    descontos = {esp: CFG["desconto_reserva"][esp]}
+                if not descontos:
+                    sem.add(p)
+                for e, h in descontos.items():
+                    por_dia[e, d] = por_dia.get((e, d), 0) + h
     linhas = []
     for esp in ESPECIALIDADES:
         for d in sorted(x for e, x in por_dia if e == esp):
-            n, ant = por_dia[esp, d], d - timedelta(days=1)
-            while not util(ant):
-                ant -= timedelta(days=1)
-            ult = linhas[-1] if linhas else None
-            if ult and ult["Activity"] == esp and ult["Pessoas"] == n and ult["Fim"] == ant.isoformat():
+            h, ult = por_dia[esp, d], linhas[-1] if linhas else None
+            if ult and ult["Activity"] == esp and ult["Horas"] == h and all(
+                    x in feriados for x in semana(date.fromisoformat(ult["Fim"]), d)[1:-1]):
                 ult["Fim"] = d.isoformat()
             else:
-                linhas.append({"Activity": esp, "Início": d.isoformat(), "Fim": d.isoformat(), "Pessoas": n})
+                linhas.append({"Activity": esp, "Início": d.isoformat(), "Fim": d.isoformat(), "Horas": h})
     return linhas, sorted(sem)
+
+
+def manter_capacidade(sprints, antes):
+    """Sem leitura da Capacity: repete a capacidade publicada nas sprints que não mudaram de data."""
+    velhas = {(s["Sprint"], s["Data início"], s["Data fim"]): s for s in antes["calendario"]} if antes else {}
+    return [velhas.get((s["Sprint"], s["Data início"], s["Data fim"]), s) for s in calendario(sprints, {})]
 
 
 def data_pt(s):
@@ -214,11 +261,13 @@ def validar(novo, antes=None):
         ini, fim = data_pt(s["Data início"]), data_pt(s["Data fim"])
         if fim < ini or (fim_anterior and ini <= fim_anterior):
             raise Erro(f"calendário: datas inválidas ou sobrepostas em {s['Sprint']}")
+        if any(not 0 <= float(s[c]) < 5000 for c in CAB_CAPACIDADE.values()):
+            raise Erro(f"calendário: capacidade inesperada em {s['Sprint']}")
         fim_anterior = fim
     if not cal or fim_anterior < quando.date():
         raise Erro("o calendário não cobre a data de hoje")
     for a in novo["ausencias"]:
-        if set(a) != {"Activity", "Início", "Fim", "Pessoas"} or a["Activity"] not in ESPECIALIDADES:
+        if set(a) != {"Activity", "Início", "Fim", "Horas"} or a["Activity"] not in ESPECIALIDADES or not a["Horas"] > 0:
             raise Erro("ausência em formato inesperado")
     if antes and len(ds) < 0.9 * len(antes["demandas"]):
         raise Erro(f"só {len(ds)} demandas; antes eram {len(antes['demandas'])}")
@@ -244,16 +293,20 @@ def main():
     if any(f.get("System.WorkItemType") != "Demand" or f.get("System.AreaPath") != CFG["area"] for f in itens.values()):
         raise Erro("há item que não é Demand da área esperada")
 
-    pendencias, sem = [], []
+    sprints = sprints_calendario(ler_json(os.path.join(base, ent["iteracoes"]), "["))
+    pendencias, sem_atividade, sem_desconto = [], {}, []
     if "capacidades" in ent:
-        folgas, sem = ausencias([ler_json(os.path.join(base, n), "{") for n in ent["capacidades"]])
+        brutos = [(c["sprint"], ler_json(os.path.join(base, c["arquivo"]), "{")) for c in ent["capacidades"]]
+        horas, dias_off, sem_atividade = ler_capacities(brutos, sprints)
+        cal = calendario(sprints, horas)
+        folgas, sem_desconto = ausencias(sprints, horas, dias_off)
     else:
-        folgas = antes["ausencias"] if antes else []
-        pendencias.append("ausências")
+        cal, folgas = manter_capacidade(sprints, antes), antes["ausencias"] if antes else []
+        pendencias.append("capacidade e ausências")
     novo = {
         "atualizado_em": agora.isoformat(timespec="seconds"),
         "demandas": demandas(itens, ent.get("ocultar", [])),
-        "calendario": calendario(ler_json(os.path.join(base, ent["iteracoes"]), "[")),
+        "calendario": cal,
         "ausencias": folgas,
         "feriados": CFG["feriados"],
         "nao_atualizados": pendencias,
@@ -273,8 +326,9 @@ def main():
         "sairam": sorted(set(velhos) - ids, key=int),
         "mudaram_de_estado": {d["ID"]: [velhos[d["ID"]]["State"], d["State"]] for d in novo["demandas"]
                               if d["ID"] in velhos and velhos[d["ID"]]["State"] != d["State"]},
-        "ultima_sprint": novo["calendario"][-1]["Sprint"], "ausencias": folgas,
-        "folgas_sem_especialidade": sem, "nao_atualizados": pendencias}, ensure_ascii=False, indent=1))
+        "ultima_sprint": cal[-1]["Sprint"],
+        "capacidade": {s["Sprint"]: {"origem": s["Observações"], **{e: s[c] for e, c in CAB_CAPACIDADE.items()}} for s in cal if data_pt(s["Data fim"]) >= agora.date()},
+        "sem_atividade_valida": sem_atividade, "ausencias": folgas, "folgas_sem_desconto": sem_desconto, "nao_atualizados": pendencias}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

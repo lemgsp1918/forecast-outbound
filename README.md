@@ -12,15 +12,17 @@ Azure DevOps → rotina do Claude → dados.json (este repositório) → página
 | `index.html` | A página. Lê `dados.json` ao abrir e em "Atualizar base", e calcula o forecast. |
 | `dados.json` | Demandas, calendário, ausências e feriados. Gerado; não edite à mão. |
 | `tools/gerar_dados.py` | Converte as leituras do Azure DevOps em `dados.json`. Só usa a biblioteca padrão do Python 3.9+. |
-| `tools/forecast.json` | Decisões do time: capacidade por especialidade, feriados, especialidade de cada pessoa e categorias internas. |
+| `tools/forecast.json` | Times lidos, Activities aceitas, valores de reserva, feriados e categorias internas. |
 
 ## Regras
 
 - Demandas: todas as Demands da área Arquitetura. "Macro ABAP" vem do campo "Estimativa Macro".
 - Sprints: nomes e datas do time Melhorias Backend. Cadastre as próximas no Azure DevOps para estender o calendário.
-- Capacidade: valores de `tools/forecast.json`, da sprint inteira e antes das ausências. Sprint sem valor próprio usa o padrão.
-- Ausências: "Days off" da capacidade dos times. São publicadas por especialidade, sem nomes. Pessoa fora da lista `pessoas`
-  não gera desconto e aparece no relatório em `folgas_sem_especialidade`.
+- Capacidade: horas por dia da Capacity dos times de `times_capacity`, somadas pela Activity de cada pessoa (nomes aceitos em
+  `atividades`) e multiplicadas pelos dias da sprint. A sprint de cada time é ligada à do calendário pelo número (26.12.2).
+- Reserva: a especialidade sem ninguém classificado em uma sprint usa `capacidade_reserva`. `Observações` diz a origem de cada uma.
+- Férias: "Days off" da Capacity. Descontam as horas por dia da própria pessoa, em todos os times dela, e são publicadas só como
+  horas, sem nomes. Na reserva, vale `desconto_reserva` para quem está em `pessoas_reserva`.
 - Feriado não desconta de novo quem tem folga lançada no mesmo dia.
 - O repositório é público: clientes viram `[cliente]` e e-mails são removidos. Outros termos a esconder vão em `ocultar`,
   no `entrada.json` (formato no início de `tools/gerar_dados.py`).

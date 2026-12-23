@@ -5,7 +5,7 @@
     "caminho": "4TAX-OUTBOUND\\Melhorias Backend",
     "primeira_sprint": "VOUT.26.10.1"
   },
-  "times_folgas": [
+  "times_capacity": [
     "Melhorias Backend - Outbound Cloud Product",
     "Arquitetura - Outbound Cloud Product",
     "Conector A1 - Outbound Cloud Product",
@@ -13,15 +13,23 @@
     "Frontend - Outbound Cloud Product",
     "Melhorias IA - Outbound Cloud Product"
   ],
-  "capacidade_padrao": {"AR": 54, "Backend": 396, "Frontend": 9, "ABAP": 126, "QA": 27},
-  "capacidade_por_sprint": {
+  "atividades": {
+    "AR": ["AR", "Funcional"],
+    "Backend": ["Backend", "Back-end", "Back"],
+    "Frontend": ["Frontend", "Front-end", "Front"],
+    "ABAP": ["ABAP"],
+    "QA": ["QA"]
+  },
+  "capacidade_reserva": {"AR": 54, "Backend": 396, "Frontend": 9, "ABAP": 126, "QA": 27},
+  "reserva_por_sprint": {
     "VOUT.26.10.1": {"AR": 72, "Backend": 270, "Frontend": 9, "ABAP": 72, "QA": 36},
     "VOUT.26.10.2": {"AR": 80, "Backend": 240, "Frontend": 9, "ABAP": 60, "QA": 36}
   },
   "roadmap_padrao": "Agora",
   "roadmap_por_sprint": {},
   "feriados": ["2026-12-25", "2027-01-01"],
-  "pessoas": {
+  "desconto_reserva": {"AR": 4, "Backend": 6, "Frontend": 6, "ABAP": 6, "QA": 4},
+  "pessoas_reserva": {
     "Alécio Silva": "AR",
     "Rodrigo Zaneti": "AR",
     "Alexandre Coelho": "Backend",
