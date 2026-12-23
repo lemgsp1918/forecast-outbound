@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-22T20:44:37-03:00",
+ "atualizado_em": "2026-12-22T21:50:26-03:00",
  "demandas": [
   {
    "ID": "24",
@@ -7442,7 +7442,7 @@
    "Front (h)": "9",
    "Abap (h)": "72",
    "QA (h)": "36",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.26.10.2",
@@ -7454,7 +7454,7 @@
    "Front (h)": "9",
    "Abap (h)": "60",
    "QA (h)": "36",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.26.11.1",
@@ -7466,7 +7466,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.26.11.2",
@@ -7478,7 +7478,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.26.12.1",
@@ -7490,7 +7490,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.26.12.2",
@@ -7502,7 +7502,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.27.1.1",
@@ -7514,7 +7514,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.27.1.2",
@@ -7526,7 +7526,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.27.2.1",
@@ -7538,7 +7538,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   },
   {
    "Sprint": "VOUT.27.2.2",
@@ -7550,7 +7550,7 @@
    "Front (h)": "9",
    "Abap (h)": "126",
    "QA (h)": "27",
-   "Observações": ""
+   "Observações": "Reserva: AR, Backend, Frontend, ABAP, QA"
   }
  ],
  "ausencias": [],
