@@ -12,8 +12,9 @@ entrada.json (caminhos relativos à pasta do próprio entrada.json):
   "ids": [ids da consulta de Demands],
   "itens": ["lote1.txt", ...],        saída bruta de wit_work_item get_batch
   "iteracoes": "iteracoes.txt",       saída bruta de work list_iterations ou list_team_iterations
-  "capacidades": [{"sprint": "Arq VOUT 26.12.2", "arquivo": "cap1.txt"}, ...],   saídas brutas de work get_team_capacity, uma
-                                      por time e sprint com Capacity; "sprint" é o nome dela no time, como veio
+  "capacidades": [{"time": "Arquitetura - Outbound Cloud Product", "sprint": "Arq VOUT 26.12.2", "arquivo": "cap1.txt"}, ...],   saídas brutas de work get_team_capacity, uma
+                                      por time e sprint com Capacity; "sprint" é o nome dela no time, como veio;
+                                      "time" liga nomes como Development à especialidade (atividades_por_time)
   "ocultar": ["Nome de cliente"]      termos trocados por [cliente] nos títulos (opcional)
 }
 Sem "capacidades", a capacidade e as ausências do dados.json anterior são mantidas e o relatório avisa.
@@ -167,14 +168,15 @@ def ler_capacities(brutos, sprints):
     por_atividade = {norm(a): e for e, nomes in CFG["atividades"].items() for a in nomes}
     nomes = {numero(n): n for n, _, _ in sprints}
     horas, folgas, sem = {}, {}, {}
-    for sprint, bruto in brutos:
+    for time, sprint, bruto in brutos:
+        do_time = {norm(a): e for a, e in CFG.get("atividades_por_time", {}).get(time, {}).items()}
         destino = nomes.get(numero(sprint))
         if not destino:
             raise Erro(f"a sprint {sprint} não corresponde a nenhuma do calendário")
         for p in bruto["teamMembers"]:
             nome = p["teamMember"]["displayName"].strip()
             for a in p.get("activities") or []:
-                h, esp = a.get("capacityPerDay") or 0, por_atividade.get(norm(a.get("name")))
+                h, esp = a.get("capacityPerDay") or 0, por_atividade.get(norm(a.get("name"))) or do_time.get(norm(a.get("name")))
                 if h and esp:
                     pessoas = horas.setdefault((destino, esp), {})
                     pessoas[nome] = pessoas.get(nome, 0) + h
@@ -296,7 +298,7 @@ def main():
     sprints = sprints_calendario(ler_json(os.path.join(base, ent["iteracoes"]), "["))
     pendencias, sem_atividade, sem_desconto = [], {}, []
     if "capacidades" in ent:
-        brutos = [(c["sprint"], ler_json(os.path.join(base, c["arquivo"]), "{")) for c in ent["capacidades"]]
+        brutos = [(c.get("time"), c["sprint"], ler_json(os.path.join(base, c["arquivo"]), "{")) for c in ent["capacidades"]]
         horas, dias_off, sem_atividade = ler_capacities(brutos, sprints)
         cal = calendario(sprints, horas)
         folgas, sem_desconto = ausencias(sprints, horas, dias_off)

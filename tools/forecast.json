@@ -20,6 +20,7 @@
     "ABAP": ["ABAP"],
     "QA": ["QA"]
   },
+  "atividades_por_time": {"Arquitetura - Outbound Cloud Product": {"Testing": "AR"}, "Conector A1 - Outbound Cloud Product": {"Development": "ABAP", "Deployment": "ABAP"}, "Conector Public - Outbound Cloud Product": {"Development": "ABAP", "Deployment": "ABAP"}, "Frontend - Outbound Cloud Product": {"": "Frontend"}, "Melhorias IA - Outbound Cloud Product": {"": "Backend"}},
   "capacidade_reserva": {"AR": 54, "Backend": 396, "Frontend": 9, "ABAP": 126, "QA": 27},
   "reserva_por_sprint": {
     "VOUT.26.10.1": {"AR": 72, "Backend": 270, "Frontend": 9, "ABAP": 72, "QA": 36},
