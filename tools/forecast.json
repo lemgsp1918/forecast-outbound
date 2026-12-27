@@ -28,7 +28,8 @@
   },
   "roadmap_padrao": "Agora",
   "roadmap_por_sprint": {},
-  "feriados": ["2026-12-25", "2027-01-01"],
+  "feriados": ["2026-12-25", "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-26", "2027-04-21", "2027-05-27",
+               "2027-09-07", "2027-10-12", "2027-11-02", "2027-11-15"],
   "desconto_reserva": {"AR": 4, "Backend": 6, "Frontend": 6, "ABAP": 6, "QA": 4},
   "pessoas_reserva": {
     "Alécio Silva": "AR",
