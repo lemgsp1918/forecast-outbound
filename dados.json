@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-27T12:09:45-03:00",
+ "atualizado_em": "2026-12-27T12:32:06-03:00",
  "demandas": [
   {
    "ID": "24",
@@ -7543,12 +7543,12 @@
    "Data início": "16/12/2026",
    "Data fim": "28/12/2026",
    "Roadmap": "Agora",
-   "AR (h)": "54",
-   "Back (h)": "369",
-   "Front (h)": "9",
-   "Abap (h)": "126",
+   "AR (h)": "36",
+   "Back (h)": "396",
+   "Front (h)": "99",
+   "Abap (h)": "270",
    "QA (h)": "27",
-   "Observações": "Capacity: Backend · Reserva: AR, Frontend, ABAP, QA"
+   "Observações": "Capacity: AR, Backend, Frontend, ABAP · Reserva: QA"
   },
   {
    "Sprint": "VOUT.27.1.1",
