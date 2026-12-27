@@ -19,6 +19,8 @@ Azure DevOps → rotina do Claude → dados.json (este repositório) → página
 - Demandas: todas as Demands da área Arquitetura. "Macro ABAP" vem do campo "Estimativa Macro".
 - Fila: menor Ordem de Planejamento primeiro (sem ordem, por último); em empate, data em que pode começar e ID.
 - "Aguardando Testes" consome só QA. "Done" conta como concluída.
+- Histórico: `dados.json` guarda a última leitura de cada um dos 15 dias anteriores com leitura, sem títulos nem clientes. A página recalcula
+  as datas dessas leituras com as regras atuais; assim, mudar uma regra não aparece como atraso.
 - Sprints: nomes e datas do time Melhorias Backend. Cadastre as próximas no Azure DevOps para estender o calendário.
 - Capacidade: horas por dia da Capacity dos times de `times_capacity`, somadas pela Activity de cada pessoa (nomes aceitos em
   `atividades`) e multiplicadas pelos dias da sprint. De cada time, vale a sprint com mais

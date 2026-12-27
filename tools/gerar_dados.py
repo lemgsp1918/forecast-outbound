@@ -56,6 +56,12 @@ CAMPOS = {
     "Closed Date": "Microsoft.VSTS.Common.ClosedDate",
 }
 COLUNAS = list(CAMPOS) + ["Assigned To", "Activity"]  # as duas últimas a página exige, mas não usa: vão vazias
+# histórico: a última leitura de cada dia anterior, só com o que o cálculo usa (sem títulos nem clientes); a página recalcula as datas
+HISTORICO_LEITURAS = 15
+HISTORICO_DEMANDA = ["ID", "State", "Ordem de Planejamento", "Esforço funcional a realizar", "Macro Back", "Macro Front", "Macro ABAP",
+                     "Macro QA", "Start Date", "Decisão Produto", "Impedimento"]
+HISTORICO_SPRINT = ["Sprint", "Data início", "Data fim", *CAB_CAPACIDADE.values()]
+ENCERRADAS = {"Concluída", "Concluído", "Closed", "Done", "Removed", "Removido"}
 DATAS = {"Start Date", "Closed Date"}
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 GENERICAS = {"brasil", "comercio", "servico", "servicos", "sistemas", "industria", "distribuidora", "reforma", "tributaria",
@@ -254,6 +260,31 @@ def data_pt(s):
     return datetime.strptime(s, "%d/%m/%Y").date()
 
 
+def resumo_leitura(d):
+    """Uma linha por demanda aberta e por sprint, com os campos separados por | na ordem de HISTORICO_*."""
+    def linha(x, campos):
+        return "|".join(str(x[c]).replace("|", "/") for c in campos)
+    lida = datetime.fromisoformat(d["atualizado_em"]).date()
+    return {
+        "atualizado_em": d["atualizado_em"],
+        "demandas": [linha(x, HISTORICO_DEMANDA) for x in d["demandas"]
+                     if x["State"] not in ENCERRADAS and norm(x["Decisão Produto"]) != "rejeitada"],
+        "calendario": [linha(s, HISTORICO_SPRINT) for s in d["calendario"] if data_pt(s["Data fim"]) >= lida],
+        "ausencias": d["ausencias"],
+        "feriados": d["feriados"],
+    }
+
+
+def historico(antes, agora):
+    """Leituras de dias anteriores, da mais antiga para a mais nova. A última de cada dia substitui as outras do mesmo dia."""
+    if not antes:
+        return []
+    dia_de = lambda h: datetime.fromisoformat(h["atualizado_em"]).astimezone(BRT).date()
+    por_dia = {dia_de(h): h for h in antes.get("historico", [])}
+    por_dia[dia_de(antes)] = resumo_leitura(antes)
+    return [por_dia[d] for d in sorted(por_dia) if d < agora.date()][-HISTORICO_LEITURAS:]
+
+
 def validar(novo, antes=None):
     """Usada aqui e pela tarefa que publica no GitHub."""
     texto = json.dumps(novo, ensure_ascii=False)
@@ -281,6 +312,13 @@ def validar(novo, antes=None):
     for a in novo["ausencias"]:
         if set(a) != {"Activity", "Início", "Fim", "Horas"} or a["Activity"] not in ESPECIALIDADES or not a["Horas"] > 0:
             raise Erro("ausência em formato inesperado")
+    leituras = [datetime.fromisoformat(h["atualizado_em"]) for h in novo.get("historico", [])]
+    if leituras != sorted(leituras) or any(q >= quando for q in leituras):
+        raise Erro("histórico fora de ordem")
+    if len(leituras) > HISTORICO_LEITURAS or any(
+            x.count("|") != len(c) - 1 for h in novo.get("historico", [])
+            for c, xs in ((HISTORICO_DEMANDA, h["demandas"]), (HISTORICO_SPRINT, h["calendario"])) for x in xs):
+        raise Erro("histórico em formato inesperado")
     if antes and len(ds) < 0.9 * len(antes["demandas"]):
         raise Erro(f"só {len(ds)} demandas; antes eram {len(antes['demandas'])}")
 
@@ -322,6 +360,7 @@ def main():
         "ausencias": folgas,
         "feriados": CFG["feriados"],
         "nao_atualizados": pendencias,
+        "historico": historico(antes, agora),
     }
     validar(novo, antes)
     saida = a.saida or a.dados
