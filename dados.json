@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-28T13:41:15-03:00",
+ "atualizado_em": "2026-12-28T14:20:16-03:00",
  "demandas": [
   {
    "ID": "24",
@@ -6928,7 +6928,7 @@
    "ID": "4214",
    "Work Item Type": "Demand",
    "Title": "Municipio São Jose do Norte - RS - API",
-   "State": "Aguardando Desenvolvimento",
+   "State": "Aguardando Testes",
    "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
    "Iteration Path": "4TAX-OUTBOUND",
    "Parent": "",
@@ -7204,7 +7204,7 @@
    "ID": "4364",
    "Work Item Type": "Demand",
    "Title": "Comfiguracao de centro para NF de Locacao",
-   "State": "Aguardando Desenvolvimento",
+   "State": "Aguardando Testes",
    "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
    "Iteration Path": "4TAX-OUTBOUND",
    "Parent": "",
@@ -7296,7 +7296,7 @@
    "ID": "4477",
    "Work Item Type": "Demand",
    "Title": "[cliente] NOVOS MUNICIPIOS - ANGRA DOS REIS/ RJ erro de Provedor Inexistente",
-   "State": "Aguardando Desenvolvimento",
+   "State": "Aguardando Testes",
    "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
    "Iteration Path": "4TAX-OUTBOUND",
    "Parent": "",
@@ -7342,7 +7342,7 @@
    "ID": "4491",
    "Work Item Type": "Demand",
    "Title": "[NFSe Nacional] Mapeamento do campo cMotivoEmisTI",
-   "State": "Aguardando Desenvolvimento",
+   "State": "Aguardando Testes",
    "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
    "Iteration Path": "4TAX-OUTBOUND\\Arquitetura",
    "Parent": "",
