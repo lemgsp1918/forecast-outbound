@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-30T13:28:49-03:00",
+ "atualizado_em": "2026-12-30T14:14:41-03:00",
  "demandas": [
   {
    "ID": "24",
@@ -7480,6 +7480,29 @@
    "ID": "4589",
    "Work Item Type": "Demand",
    "Title": "[Melhoria] Investigação de incidentes - socket hang up",
+   "State": "Nova",
+   "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
+   "Iteration Path": "4TAX-OUTBOUND",
+   "Parent": "",
+   "Ordem de Planejamento": "",
+   "Esforço funcional a realizar": "",
+   "Macro Back": "",
+   "Macro Front": "",
+   "Macro ABAP": "",
+   "Macro QA": "",
+   "Start Date": "",
+   "Cliente": "SEIDOR BRASIL",
+   "Decisão Produto": "",
+   "Impedimento": "0",
+   "Motivo do Impedimento": "",
+   "Closed Date": "",
+   "Assigned To": "",
+   "Activity": ""
+  },
+  {
+   "ID": "4656",
+   "Work Item Type": "Demand",
+   "Title": "{Melhoria Front] Documentos Fiscais - Implementação dos campos e impostos da Reforma tributaria",
    "State": "Nova",
    "Area Path": "4TAX-OUTBOUND\\Arquitetura - Outbound Cloud Product",
    "Iteration Path": "4TAX-OUTBOUND",
